@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Drift — Task Manager</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">▣</span>
+      <span class="brand-name">Drift</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle light/dark mode">
+        <span id="themeIcon">◐</span>
+      </button>
+      <button id="logoutBtn" class="btn btn-ghost hidden" type="button">Log out</button>
+    </div>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- AUTH VIEW -->
+  <section id="authView" class="view auth-view">
+    <div class="auth-card">
+      <div class="auth-head">
+        <span class="eyebrow">01 — Identify yourself</span>
+        <h1 id="authTitle">Welcome back</h1>
+        <p id="authSubtitle" class="muted">Log in to pick up where your tasks left off.</p>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="login" type="button" role="tab" aria-selected="true">Log in</button>
+        <button class="tab" data-tab="register" type="button" role="tab" aria-selected="false">Sign up</button>
+      </div>
+
+      <form id="loginForm" class="auth-form" novalidate>
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+          <span class="error-msg" id="loginEmailError"></span>
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+          <span class="error-msg" id="loginPasswordError"></span>
+        </div>
+        <p class="form-alert" id="loginAlert" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block">Enter dashboard</button>
+      </form>
+
+      <form id="registerForm" class="auth-form hidden" novalidate>
+        <div class="field">
+          <label for="registerName">Full name</label>
+          <input id="registerName" name="name" type="text" autocomplete="name" placeholder="Asyl Beket" required />
+          <span class="error-msg" id="registerNameError"></span>
+        </div>
+        <div class="field">
+          <label for="registerEmail">Email</label>
+          <input id="registerEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required />
+          <span class="error-msg" id="registerEmailError"></span>
+        </div>
+        <div class="field">
+          <label for="registerPassword">Password</label>
+          <input id="registerPassword" name="password" type="password" autocomplete="new-password" placeholder="Min 6 chars, letters + numbers" required />
+          <span class="error-msg" id="registerPasswordError"></span>
+        </div>
+        <p class="form-alert" id="registerAlert" role="alert"></p>
+        <button type="submit" class="btn btn-primary btn-block">Create account</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- DASHBOARD VIEW -->
+  <section id="dashboardView" class="view dashboard-view hidden">
+
+    <div class="dash-head">
+      <div>
+        <span class="eyebrow">02 — Today's load</span>
+        <h1>Hey, <span id="userName">there</span>.</h1>
+      </div>
+      <div class="stat-strip">
+        <div class="stat-pill">
+          <span class="stat-num" id="statTotal">0</span>
+          <span class="stat-label">total</span>
+        </div>
+        <div class="stat-pill stat-pending">
+          <span class="stat-num" id="statPending">0</span>
+          <span class="stat-label">pending</span>
+        </div>
+        <div class="stat-pill stat-progress">
+          <span class="stat-num" id="statProgress">0</span>
+          <span class="stat-label">active</span>
+        </div>
+        <div class="stat-pill stat-done">
+          <span class="stat-num" id="statDone">0</span>
+          <span class="stat-label">done</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" type="text" placeholder="Search tasks by title or description…" />
+      </div>
+      <div class="filter-group">
+        <select id="statusFilter" aria-label="Filter by status">
+          <option value="">All statuses</option>
+          <option value="pending">Pending</option>
+          <option value="in-progress">In progress</option>
+          <option value="completed">Completed</option>
+        </select>
+        <select id="priorityFilter" aria-label="Filter by priority">
+          <option value="">All priorities</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+        <button id="newTaskBtn" class="btn btn-primary" type="button">+ New task</button>
+      </div>
+    </div>
+
+    <div id="taskList" class="task-list"></div>
+
+    <div id="emptyState" class="empty-state hidden">
+      <span class="empty-mark">▣</span>
+      <h3>No tasks match this view</h3>
+      <p class="muted">Adjust your filters, or add the first task of the day.</p>
+    </div>
+
+    <div class="pagination" id="pagination"></div>
+  </section>
+
+</main>
+
+<!-- TASK MODAL -->
+<div id="taskModal" class="modal-overlay hidden">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <h2 id="modalTitle">New task</h2>
+      <button class="icon-btn" id="closeModalBtn" type="button" aria-label="Close">✕</button>
+    </div>
+    <form id="taskForm" class="modal-form" novalidate>
+      <input type="hidden" id="taskId" />
+      <div class="field">
+        <label for="taskTitle">Title</label>
+        <input id="taskTitle" type="text" placeholder="Finish API documentation" required maxlength="120" />
+        <span class="error-msg" id="taskTitleError"></span>
+      </div>
+      <div class="field">
+        <label for="taskDescription">Description</label>
+        <textarea id="taskDescription" rows="3" placeholder="Add notes, links, or context…" maxlength="2000"></textarea>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="taskStatus">Status</label>
+          <select id="taskStatus">
+            <option value="pending">Pending</option>
+            <option value="in-progress">In progress</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="taskPriority">Priority</label>
+          <select id="taskPriority">
+            <option value="low">Low</option>
+            <option value="medium" selected>Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+      </div>
+      <p class="form-alert" id="taskAlert" role="alert"></p>
+      <div class="modal-actions">
+        <button type="button" id="deleteTaskBtn" class="btn btn-danger hidden">Delete</button>
+        <div class="modal-actions-right">
+          <button type="button" id="cancelTaskBtn" class="btn btn-ghost">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save task</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden" role="status"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
