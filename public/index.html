@@ -3,7 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Drift — a fast, focused task manager with categories, due dates, and dark mode." />
+<meta name="theme-color" content="#f6f5f2" />
 <title>Drift — Task Manager</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90' fill='%23ff5a36'%3E%E2%96%A3%3C/text%3E%3C/svg%3E" />
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -16,6 +19,10 @@
       <span class="brand-mark">▣</span>
       <span class="brand-name">Drift</span>
     </div>
+    <nav id="mainNav" class="main-nav hidden" aria-label="Primary">
+      <button class="nav-link active" data-view="dashboard" type="button">Dashboard</button>
+      <button class="nav-link" data-view="profile" type="button">Profile</button>
+    </nav>
     <div class="topbar-actions">
       <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle theme" title="Toggle light/dark mode">
         <span id="themeIcon">◐</span>
@@ -54,6 +61,7 @@
         </div>
         <p class="form-alert" id="loginAlert" role="alert"></p>
         <button type="submit" class="btn btn-primary btn-block">Enter dashboard</button>
+        <button type="button" id="demoLoginBtn" class="btn btn-ghost btn-block">Try the demo account</button>
       </form>
 
       <form id="registerForm" class="auth-form hidden" novalidate>
@@ -103,7 +111,16 @@
           <span class="stat-num" id="statDone">0</span>
           <span class="stat-label">done</span>
         </div>
+        <div class="stat-pill stat-overdue">
+          <span class="stat-num" id="statOverdue">0</span>
+          <span class="stat-label">overdue</span>
+        </div>
       </div>
+    </div>
+
+    <div class="progress-bar" title="Completion rate">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      <span class="progress-label" id="progressLabel">0% complete</span>
     </div>
 
     <div class="toolbar">
@@ -124,6 +141,16 @@
           <option value="medium">Medium</option>
           <option value="high">High</option>
         </select>
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="">All categories</option>
+        </select>
+        <select id="sortSelect" aria-label="Sort tasks">
+          <option value="createdAt:desc">Newest first</option>
+          <option value="createdAt:asc">Oldest first</option>
+          <option value="dueDate:asc">Due soonest</option>
+          <option value="priority:desc">Priority: high → low</option>
+          <option value="title:asc">Title A–Z</option>
+        </select>
         <button id="newTaskBtn" class="btn btn-primary" type="button">+ New task</button>
       </div>
     </div>
@@ -137,6 +164,73 @@
     </div>
 
     <div class="pagination" id="pagination"></div>
+  </section>
+
+  <!-- PROFILE VIEW -->
+  <section id="profileView" class="view profile-view hidden">
+    <div class="profile-head">
+      <span class="eyebrow">03 — Your account</span>
+      <h1>Profile</h1>
+    </div>
+
+    <div class="profile-grid">
+      <!-- Account card -->
+      <div class="panel">
+        <div class="avatar" id="profileAvatar">A</div>
+        <h2 id="profileName" class="panel-title">—</h2>
+        <p class="muted" id="profileEmail">—</p>
+        <p class="muted small" id="profileJoined">—</p>
+        <div class="profile-stats">
+          <div><strong id="profileTaskCount">0</strong><span>tasks</span></div>
+          <div><strong id="profileDoneCount">0</strong><span>done</span></div>
+          <div><strong id="profileCatCount">0</strong><span>categories</span></div>
+        </div>
+      </div>
+
+      <!-- Settings card -->
+      <div class="panel">
+        <h3 class="panel-title">Account settings</h3>
+        <form id="nameForm" class="stack" novalidate>
+          <div class="field">
+            <label for="profileNameInput">Display name</label>
+            <input id="profileNameInput" type="text" required />
+            <span class="error-msg" id="profileNameError"></span>
+          </div>
+          <button type="submit" class="btn btn-primary">Save name</button>
+        </form>
+
+        <hr class="divider" />
+
+        <form id="passwordForm" class="stack" novalidate>
+          <h4 class="sub-title">Change password</h4>
+          <div class="field">
+            <label for="currentPassword">Current password</label>
+            <input id="currentPassword" type="password" autocomplete="current-password" required />
+            <span class="error-msg" id="currentPasswordError"></span>
+          </div>
+          <div class="field">
+            <label for="newPassword">New password</label>
+            <input id="newPassword" type="password" autocomplete="new-password" placeholder="Min 6 chars, letters + numbers" required />
+            <span class="error-msg" id="newPasswordError"></span>
+          </div>
+          <p class="form-alert" id="passwordAlert" role="alert"></p>
+          <button type="submit" class="btn btn-primary">Update password</button>
+        </form>
+      </div>
+
+      <!-- Categories card -->
+      <div class="panel panel-wide">
+        <h3 class="panel-title">Categories</h3>
+        <p class="muted small">Group tasks and filter by them on the dashboard.</p>
+        <form id="categoryForm" class="category-form" novalidate>
+          <input id="categoryName" type="text" placeholder="New category name" maxlength="60" required />
+          <input id="categoryColor" type="color" value="#ff5a36" aria-label="Category color" />
+          <button type="submit" class="btn btn-primary">Add</button>
+        </form>
+        <span class="error-msg" id="categoryError"></span>
+        <ul id="categoryList" class="category-list"></ul>
+      </div>
+    </div>
   </section>
 
 </main>
@@ -177,6 +271,18 @@
           </select>
         </div>
       </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="taskCategory">Category</label>
+          <select id="taskCategory">
+            <option value="">None</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="taskDueDate">Due date</label>
+          <input id="taskDueDate" type="date" />
+        </div>
+      </div>
       <p class="form-alert" id="taskAlert" role="alert"></p>
       <div class="modal-actions">
         <button type="button" id="deleteTaskBtn" class="btn btn-danger hidden">Delete</button>
@@ -186,6 +292,22 @@
         </div>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL -->
+<div id="confirmModal" class="modal-overlay hidden">
+  <div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-head">
+      <h2 id="confirmTitle">Are you sure?</h2>
+    </div>
+    <div class="modal-form">
+      <p id="confirmText" class="muted">This action cannot be undone.</p>
+      <div class="modal-actions-right">
+        <button type="button" id="confirmCancel" class="btn btn-ghost">Cancel</button>
+        <button type="button" id="confirmOk" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
   </div>
 </div>
 

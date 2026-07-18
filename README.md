@@ -1,8 +1,38 @@
 # Drift — Task Manager
 
-A full-stack task management application built for the Industrial Practice course (PP 2305) at Astana IT University. REST API on Node.js/Express/MongoDB, with a responsive vanilla JS frontend (light/dark mode, Local Storage persistence).
+A full-stack task manager with JWT auth, categories, due dates, search/filter/sort,
+pagination, dashboard analytics, and a light/dark responsive UI. Built as a
+production-shaped project: security-hardened API, automated tests, OpenAPI docs,
+Docker, and CI.
 
-> Looking for OS-specific instructions (Windows / macOS / Linux), troubleshooting, and a manual test checklist? See **[SETUP_GUIDE.md](./SETUP_GUIDE.md)**.
+<p align="left">
+  <img alt="Node" src="https://img.shields.io/badge/Node-18%2B-339933?logo=node.js&logoColor=white">
+  <img alt="Express" src="https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white">
+  <img alt="MongoDB" src="https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-35%20passing-brightgreen">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-blue">
+</p>
+
+> **Live demo:** _add your Render URL here_ · **API docs:** `/api/docs` · **Demo login:** `demo@drift.app` / `Demo1234`
+
+---
+
+## Highlights
+
+- 🔐 **Auth & security** — JWT + bcrypt, helmet (CSP), rate limiting, NoSQL-injection
+  sanitization, HPP protection, Joi validation, env-based secrets.
+- ✅ **Rich task model** — status, priority, **due dates**, **overdue** detection,
+  and **categories** with colors.
+- 🔎 **List that scales** — keyword search, status/priority/category/overdue filters,
+  4 sort modes, and pagination — all validated server-side.
+- 📊 **Real analytics** — a dedicated aggregate endpoint powers dashboard counters
+  and a completion-rate bar (accurate across the whole dataset, not just one page).
+- 👤 **Profile page** — account info, stats, rename, and change-password flow.
+- 🎨 **Polished UX** — mobile-first, light/dark theme, custom modals, toasts;
+  every control does something (no dead buttons). Theme and filters persist in
+  Local Storage.
+- 🧪 **Tested & documented** — 35 integration tests against an in-memory MongoDB,
+  interactive OpenAPI docs, Docker, and GitHub Actions CI.
 
 ---
 
@@ -10,11 +40,15 @@ A full-stack task management application built for the Industrial Practice cours
 
 | Layer | Technology |
 |---|---|
-| Frontend | HTML5, CSS3 (custom properties, responsive Grid/Flexbox), vanilla JavaScript |
+| Frontend | HTML5, CSS3 (custom properties, responsive grid), vanilla JS (SPA) |
 | Backend | Node.js, Express.js |
 | Database | MongoDB + Mongoose |
-| Auth | JWT (jsonwebtoken) + bcryptjs |
+| Auth | JWT (`jsonwebtoken`) + `bcryptjs` |
 | Validation | Joi |
+| Security | helmet, express-rate-limit, express-mongo-sanitize, hpp |
+| Docs | OpenAPI 3 + Swagger UI |
+| Tests | Jest, supertest, mongodb-memory-server |
+| Tooling | ESLint, Prettier, Docker, GitHub Actions |
 
 ---
 
@@ -22,160 +56,163 @@ A full-stack task management application built for the Industrial Practice cours
 
 ```
 drift-task-manager/
+├── app.js                  # Express app (exported for tests — no side effects)
+├── server.js               # Bootstrap: DB connect, listen, graceful shutdown
 ├── config/
+│   ├── env.js              # Validated environment config
 │   ├── db.js              # MongoDB connection
+│   ├── swagger.js          # OpenAPI 3 document
 │   └── seed.js             # Demo data seeder
-├── controllers/            # Route handler logic
+├── controllers/            # auth, user, task, category
 ├── middleware/
-│   ├── auth.js              # JWT route protection
-│   ├── validate.js          # Joi schemas
-│   └── errorHandler.js      # Global error handler
-├── models/                 # Mongoose schemas: User, Task, Category
-├── routes/                  # Express routers
-├── public/                  # Frontend (served statically by Express)
-│   ├── index.html
-│   ├── styles.css
-│   └── app.js
-├── server.js                # App entry point
-├── .env.example
-└── package.json
+│   ├── auth.js             # JWT route guard
+│   ├── validate.js         # Joi schemas + validator factory
+│   ├── security.js         # helmet, rate limiters, sanitizers
+│   └── errorHandler.js     # 404 + global error handler
+├── models/                 # User, Task, Category (schemas, indexes, hooks)
+├── routes/                 # Express routers
+├── utils/                  # asyncHandler, ApiError
+├── public/                 # Frontend SPA (index.html, styles.css, app.js)
+├── tests/                  # Jest + supertest integration tests
+├── docs/TECHNICAL_SPEC.md  # Architecture & decisions
+├── Dockerfile · docker-compose.yml
+└── .github/workflows/ci.yml
 ```
+
+See **[docs/TECHNICAL_SPEC.md](docs/TECHNICAL_SPEC.md)** for architecture and design decisions.
 
 ---
 
 ## Quick Start
 
-### 1. Prerequisites
+### Prerequisites
+- **Node.js 18+**
+- **MongoDB** — a free [MongoDB Atlas](https://mongodb.com/atlas) cluster or local install
 
-- **Node.js v18+** — check with `node -v`
-- **MongoDB** — either a free [MongoDB Atlas](https://mongodb.com/atlas) cluster or a local MongoDB install
-
-### 2. Install dependencies
-
+### Run locally
 ```bash
 npm install
+cp .env.example .env      # then fill in MONGO_URI and JWT_SECRET
+npm run seed              # optional: demo user + sample tasks
+npm run dev               # http://localhost:5000
 ```
 
-### 3. Configure environment variables
+Express serves both the API (`/api/*`) and the frontend from the same port.
+Open **http://localhost:5000** and log in with `demo@drift.app` / `Demo1234`
+(or click **Try the demo account**).
 
+### Run with Docker
 ```bash
-cp .env.example .env
+docker compose up --build   # app + MongoDB → http://localhost:5000
 ```
 
-Open `.env` and fill in real values:
+---
 
-```env
-PORT=5000
-NODE_ENV=development
-MONGO_URI=mongodb+srv://<username>:<password>@<cluster>.mongodb.net/taskmanager?retryWrites=true&w=majority
-JWT_SECRET=replace_this_with_a_long_random_secret_string
-JWT_EXPIRES_IN=7d
-CLIENT_ORIGIN=http://localhost:5000
-```
+## Scripts
 
-| Variable | Description |
+| Command | Description |
 |---|---|
-| `PORT` | Port the server listens on |
-| `NODE_ENV` | `development` or `production` |
-| `MONGO_URI` | MongoDB connection string |
-| `JWT_SECRET` | Long random string used to sign tokens — never reuse a dev value in production |
-| `JWT_EXPIRES_IN` | Token lifetime, e.g. `7d` |
-| `CLIENT_ORIGIN` | Allowed CORS origin |
-
-### 4. (Optional) Seed demo data
-
-```bash
-npm run seed
-```
-
-Creates a demo user with sample tasks and categories:
-
-```
-Email:    demo@drift.app
-Password: Demo1234
-```
-
-### 5. Run the server
-
-```bash
-npm run dev      # development — auto-restarts on file changes (nodemon)
-npm start        # production mode
-```
-
-Open **http://localhost:5000** — Express serves both the API (`/api/*`) and the frontend from the same port.
+| `npm run dev` | Start with nodemon (auto-reload) |
+| `npm start` | Start in production mode |
+| `npm run seed` | Seed demo user, categories, and tasks |
+| `npm test` | Run the Jest/supertest suite |
+| `npm run test:coverage` | Tests with a coverage report |
+| `npm run lint` | ESLint |
+| `npm run format` | Prettier |
 
 ---
 
-## Verifying It Works
+## API
 
-**In the browser:**
-1. Sign up or log in with the demo account.
-2. Create, edit, and delete a few tasks.
-3. Try search, status/priority filters, and pagination.
-4. Toggle dark mode and refresh — the theme and filters should persist.
+Interactive docs (try requests in the browser): **`/api/docs`** ·
+Raw OpenAPI: **`/api/docs.json`**
 
-**Via the API directly:**
-
-```bash
-# Linux / macOS
-chmod +x api_test.sh
-./api_test.sh
-```
-
-```powershell
-# Windows PowerShell
-powershell -ExecutionPolicy Bypass -File api_test.ps1
-```
-
-Both scripts run through register → login → profile → create task → list tasks → confirm a request without a token is rejected with `401`.
-
-Full manual test checklist and OS-specific troubleshooting: **[SETUP_GUIDE.md](./SETUP_GUIDE.md)**.
-
----
-
-## API Overview
-
-All routes are prefixed with `/api`. Protected routes require `Authorization: Bearer <token>`.
+All routes are under `/api`. Protected routes require `Authorization: Bearer <token>`.
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| POST | `/api/auth/register` | Public | Register a new user |
+| POST | `/api/auth/register` | Public | Register, receive a JWT |
 | POST | `/api/auth/login` | Public | Log in, receive a JWT |
-| GET | `/api/users/profile` | Protected | Get current user's profile |
-| POST | `/api/tasks` | Protected | Create a task |
-| GET | `/api/tasks` | Protected | List tasks — supports `search`, `status`, `priority`, `category`, `page`, `limit` |
-| GET | `/api/tasks/:id` | Protected | Get a single task |
-| PUT | `/api/tasks/:id` | Protected | Update a task |
-| DELETE | `/api/tasks/:id` | Protected | Delete a task |
-| POST | `/api/categories` | Protected | Create a category |
-| GET | `/api/categories` | Protected | List categories |
-| PUT | `/api/categories/:id` | Protected | Update a category |
-| DELETE | `/api/categories/:id` | Protected | Delete a category |
+| GET | `/api/users/profile` | 🔒 | Current user + account stats |
+| PATCH | `/api/users/profile` | 🔒 | Update display name |
+| PATCH | `/api/users/password` | 🔒 | Change password |
+| GET | `/api/tasks` | 🔒 | List — `search`, `status`, `priority`, `category`, `overdue`, `sort`, `order`, `page`, `limit` |
+| GET | `/api/tasks/stats` | 🔒 | Aggregate counts + completion rate |
+| POST | `/api/tasks` | 🔒 | Create a task |
+| GET/PUT/DELETE | `/api/tasks/:id` | 🔒 | Read / update / delete a task |
+| GET | `/api/categories` | 🔒 | List categories with task counts |
+| POST | `/api/categories` | 🔒 | Create a category |
+| PUT/DELETE | `/api/categories/:id` | 🔒 | Update / delete a category |
 
-Example:
-
+**Example**
 ```
-GET /api/tasks?search=report&status=pending&priority=high&page=1&limit=10
+GET /api/tasks?search=report&status=pending&priority=high&sort=dueDate&order=asc&page=1&limit=10
 ```
 
-Full request/response examples are in the project report (`Drift_Industrial_Practice_Report.docx` / `.pdf`).
+<details>
+<summary>Sample request &amp; response</summary>
+
+```bash
+curl -X POST http://localhost:5000/api/tasks \
+  -H "Authorization: Bearer <token>" \
+  -H "Content-Type: application/json" \
+  -d '{ "title": "Finish API docs", "priority": "high", "dueDate": "2026-07-10" }'
+```
+```json
+{
+  "success": true,
+  "message": "Task created successfully",
+  "data": {
+    "task": {
+      "_id": "665f…",
+      "title": "Finish API docs",
+      "status": "pending",
+      "priority": "high",
+      "dueDate": "2026-07-10T00:00:00.000Z",
+      "isOverdue": false,
+      "category": null
+    }
+  }
+}
+```
+</details>
 
 ---
 
-## Deployment
+## Testing
 
-The backend serves the frontend, so the whole app deploys as a single service.
+```bash
+npm test
+```
 
-1. Push this repo to GitHub.
-2. Create a free [MongoDB Atlas](https://mongodb.com/atlas) cluster, allow access from `0.0.0.0/0`, and copy the connection string into `MONGO_URI`.
-3. On [Render](https://render.com) (or Railway), create a new Web Service from the repo:
-   - Build command: `npm install`
-   - Start command: `npm start`
-   - Add the same environment variables from `.env.example`, with `NODE_ENV=production`.
-4. Deploy — the app is reachable at the URL Render assigns.
+The suite boots the real Express app against an in-memory MongoDB and covers
+auth, task CRUD, search/filter/sort/pagination, stats, category rules, cross-user
+isolation, and profile/password flows — no mocks, full request→DB round trips.
+
+---
+
+## Screenshots
+
+> _Add screenshots to `docs/screenshots/` and embed them here (dashboard, task
+> modal, profile, dark mode). GitHub renders them inline._
+
+---
+
+## Deployment (Render)
+
+The backend serves the frontend, so the app deploys as a single web service.
+
+1. Push to GitHub.
+2. Create a free [MongoDB Atlas](https://mongodb.com/atlas) cluster; allow access
+   from `0.0.0.0/0`; copy the connection string.
+3. On [Render](https://render.com), create a **Web Service** from the repo:
+   - Build: `npm install`
+   - Start: `npm start`
+   - Env vars: `MONGO_URI`, `JWT_SECRET`, `NODE_ENV=production`, `CLIENT_ORIGIN=<your-url>`
+4. Deploy, then optionally run the seed once against the production DB.
 
 ---
 
 ## License
 
-MIT
+MIT — see [LICENSE](LICENSE).

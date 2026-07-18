@@ -1,45 +1,46 @@
-require('dotenv').config();
-const path = require('path');
-const express = require('express');
-const cors = require('cors');
+const { config, validateConfig } = require('./config/env');
 const connectDB = require('./config/db');
-const { notFound, errorHandler } = require('./middleware/errorHandler');
+const app = require('./app');
 
-const authRoutes = require('./routes/authRoutes');
-const userRoutes = require('./routes/userRoutes');
-const taskRoutes = require('./routes/taskRoutes');
-const categoryRoutes = require('./routes/categoryRoutes');
+validateConfig();
 
-const app = express();
+let server;
 
-connectDB();
+async function start() {
+  await connectDB();
+  server = app.listen(config.port, () => {
+    console.log(`Server running in ${config.env} mode on port ${config.port}`);
+    console.log(`API docs available at http://localhost:${config.port}/api/docs`);
+  });
+}
 
-app.use(cors({ origin: process.env.CLIENT_ORIGIN || '*' }));
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
+// Graceful shutdown so in-flight requests finish and Mongo closes cleanly.
+function shutdown(signal) {
+  console.log(`\n${signal} received. Shutting down gracefully...`);
+  if (server) {
+    server.close(() => {
+      // Mongoose 7+ removed callback APIs — close() returns a promise.
+      require('mongoose')
+        .connection.close(false)
+        .then(() => process.exit(0))
+        .catch(() => process.exit(1));
+    });
+    // Force-exit if it hangs.
+    setTimeout(() => process.exit(1), 10000).unref();
+  } else {
+    process.exit(0);
+  }
+}
 
-app.use(express.static(path.join(__dirname, 'public')));
+['SIGINT', 'SIGTERM'].forEach((sig) => process.on(sig, () => shutdown(sig)));
 
-app.get('/api/health', (req, res) => {
-  res.status(200).json({ success: true, message: 'API is running' });
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled Rejection:', reason);
 });
 
-app.use('/api/auth', authRoutes);
-app.use('/api/users', userRoutes);
-app.use('/api/tasks', taskRoutes);
-app.use('/api/categories', categoryRoutes);
-
-app.get('*', (req, res, next) => {
-  if (req.originalUrl.startsWith('/api')) return next();
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
-app.use(notFound);
-app.use(errorHandler);
-
-const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`Server running in ${process.env.NODE_ENV || 'development'} mode on port ${PORT}`);
+start().catch((err) => {
+  console.error('Failed to start server:', err);
+  process.exit(1);
 });
 
 module.exports = app;

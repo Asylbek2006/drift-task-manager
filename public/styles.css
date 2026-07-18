@@ -552,3 +552,219 @@ a { color: inherit; }
   .stat-strip { width: 100%; justify-content: space-between; }
   .stat-pill { padding: 6px 10px; }
 }
+
+/* ===== Primary nav ===== */
+.main-nav { display: flex; gap: 4px; }
+
+.nav-link {
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-link:hover { color: var(--ink); background: var(--accent-soft); }
+.nav-link.active { color: var(--accent); background: var(--accent-soft); }
+
+/* ===== Overdue stat + progress bar ===== */
+.stat-overdue .stat-num { color: var(--danger); }
+
+.progress-bar {
+  position: relative;
+  height: 26px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--done), var(--progress));
+  transition: width 0.5s ease;
+}
+
+.progress-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.03em;
+}
+
+/* ===== Task card extras: category chip + due date ===== */
+.task-cat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.task-cat .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+.task-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.task-due {
+  font-size: 0.74rem;
+  font-family: var(--font-mono);
+  color: var(--ink-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.task-due.overdue { color: var(--danger); font-weight: 700; }
+.task-card.is-overdue { border-left-color: var(--danger); }
+
+/* ===== Profile ===== */
+.profile-view { display: flex; flex-direction: column; gap: 24px; }
+.profile-head h1 { font-family: var(--font-display); font-size: 2.1rem; margin: 4px 0 0; }
+
+.profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.panel {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+}
+
+.panel-wide { grid-column: 1 / -1; }
+.panel-title { margin: 0 0 4px; font-family: var(--font-display); font-size: 1.25rem; }
+.sub-title { margin: 0 0 4px; font-size: 0.95rem; }
+
+.avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+
+.small { font-size: 0.8rem; }
+
+.profile-stats {
+  display: flex;
+  gap: 24px;
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.profile-stats div { display: flex; flex-direction: column; }
+.profile-stats strong { font-family: var(--font-mono); font-size: 1.3rem; }
+.profile-stats span { font-size: 0.74rem; color: var(--ink-soft); }
+
+.stack { display: flex; flex-direction: column; gap: 14px; align-items: flex-start; }
+.stack .field { width: 100%; }
+.stack .btn { align-self: flex-start; }
+
+.divider { border: none; border-top: 1px solid var(--border); margin: 22px 0; }
+
+/* ===== Category manager ===== */
+.category-form {
+  display: flex;
+  gap: 10px;
+  margin: 14px 0 6px;
+  flex-wrap: wrap;
+}
+
+.category-form input[type="text"] {
+  flex: 1 1 200px;
+  padding: 10px 13px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 0.92rem;
+  outline: none;
+}
+
+.category-form input[type="text"]:focus { border-color: var(--accent); }
+
+.category-form input[type="color"] {
+  width: 44px;
+  height: 42px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.category-list { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+
+.category-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+
+.category-item .dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+.category-item .cat-name { font-weight: 600; flex: 1; }
+.category-item .cat-count { font-size: 0.76rem; color: var(--ink-soft); font-family: var(--font-mono); }
+
+.category-item .cat-delete {
+  border: none;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: 1rem;
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.category-item .cat-delete:hover { color: var(--danger); background: var(--accent-soft); }
+
+.category-empty { color: var(--ink-soft); font-size: 0.86rem; padding: 8px 0; }
+
+/* ===== Confirm modal ===== */
+.modal-sm { max-width: 380px; }
+.modal-sm .modal-form { gap: 20px; }
+
+/* ===== Responsive (v2 components) ===== */
+@media (max-width: 720px) {
+  .main-nav { order: 3; width: 100%; justify-content: center; margin-top: 6px; }
+  .topbar-inner { flex-wrap: wrap; }
+  .profile-grid { grid-template-columns: 1fr; }
+}
+
